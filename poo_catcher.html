@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="copyright" content="(C) J Jackson 2026 - all rights reserved">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>💩 Poo Catcher</title>
+<meta property="og:site_name" content="DragonCraft Games">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.dragoncraftgames.com/poo_catcher.html">
+<meta property="og:title" content="💩 Poo Catcher">
+<meta property="og:description" content="Play for free on DragonCraft Games. Discover more games and quizzes for the whole family.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #1a0a2e;
+    --sky: #0d0520;
+    --gold: #f5d769;
+    --brown: #8B4513;
+    --red: #e74c3c;
+    --green: #2ecc71;
+    --panel: rgba(255,255,255,0.07);
+    --border: rgba(255,255,255,0.12);
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #fff;
+    touch-action: none;
+  }
+
+  /* ── CANVAS LAYER ── */
+  #gameCanvas {
+    display: block;
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+  }
+
+  /* ── HUD (sits above canvas) ── */
+  #hud {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: clamp(8px, 2vw, 16px) clamp(10px, 3vw, 20px);
+    pointer-events: none;
+    z-index: 10;
+  }
+  .hud-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 6px 14px;
+    text-align: center;
+    min-width: 70px;
+  }
+  .hud-label {
+    font-size: clamp(9px, 1.8vw, 12px);
+    opacity: 0.6;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .hud-value {
+    font-size: clamp(18px, 4vw, 28px);
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  #missCount { color: var(--red); }
+  #scoreVal  { color: var(--gold); }
+  #speedVal  { color: #a0d8ef; }
+
+  /* ── OVERLAY SCREENS ── */
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(10,4,22,0.92);
+    z-index: 20;
+    padding: 20px;
+    text-align: center;
+  }
+  .screen.hidden { display: none; }
+
+  .screen-emoji { font-size: clamp(60px, 15vw, 100px); line-height: 1; margin-bottom: 12px; }
+  .screen-title {
+    font-size: clamp(28px, 7vw, 52px);
+    font-weight: 900;
+    background: linear-gradient(135deg, #f5d769, #f5a623, #ff6b1a);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+  .screen-sub {
+    font-size: clamp(13px, 2.5vw, 17px);
+    color: rgba(255,255,255,0.6);
+    max-width: 380px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  /* leaderboard panel */
+  .leaderboard {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 20px;
+    width: 100%;
+    max-width: 380px;
+    margin-bottom: 20px;
+  }
+  .lb-title {
+    font-size: clamp(11px, 2vw, 14px);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .lb-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: clamp(13px, 2.5vw, 16px);
+  }
+  .lb-row:last-child { border-bottom: none; }
+  .lb-rank { color: rgba(255,255,255,0.4); width: 24px; }
+  .lb-name { flex: 1; padding: 0 8px; text-align: left; }
+  .lb-score { font-weight: 700; color: var(--gold); }
+  .lb-empty { color: rgba(255,255,255,0.3); font-style: italic; font-size: 13px; padding: 8px 0; }
+
+  /* name entry */
+  .name-entry {
+    background: var(--panel);
+    border: 1px solid var(--gold);
+    border-radius: 16px;
+    padding: 16px 20px;
+    width: 100%;
+    max-width: 380px;
+    margin-bottom: 20px;
+  }
+  .name-entry p {
+    font-size: clamp(13px, 2.5vw, 16px);
+    margin-bottom: 10px;
+    color: var(--gold);
+    font-weight: 600;
+  }
+  .name-entry input {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(0,0,0,0.4);
+    color: #fff;
+    font-size: clamp(15px, 3vw, 18px);
+    outline: none;
+    margin-bottom: 10px;
+  }
+  .name-entry input:focus { border-color: var(--gold); }
+
+  /* buttons */
+  .btn {
+    display: inline-block;
+    padding: clamp(12px,3vw,16px) clamp(28px,6vw,44px);
+    border-radius: 14px;
+    border: none;
+    font-size: clamp(15px, 3.5vw, 20px);
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(135deg, #f5a623, #e74c3c);
+    box-shadow: 0 4px 20px rgba(245,166,35,0.35);
+    transition: transform 0.1s, box-shadow 0.1s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    margin: 4px;
+  }
+  .btn:active { transform: scale(0.96); box-shadow: 0 2px 10px rgba(245,166,35,0.2); }
+  .btn-secondary {
+    background: rgba(255,255,255,0.1);
+    box-shadow: none;
+    font-size: clamp(13px, 2.5vw, 16px);
+  }
+
+  /* pause button */
+  #pauseBtn {
+    position: absolute;
+    bottom: 18px;
+    right: 16px;
+    z-index: 10;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 8px;
+    color: rgba(255,255,255,0.7);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 12px;
+    cursor: pointer;
+    display: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  #pauseBtn:active { opacity: 0.6; }
+
+  /* pause overlay */
+  #pauseOverlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(10,4,22,0.85);
+    z-index: 18;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(32px, 8vw, 60px);
+    font-weight: 900;
+    letter-spacing: -1px;
+  }
+
+  /* miss-flash overlay */
+  #missFlash {
+    position: absolute;
+    inset: 0;
+    background: rgba(231,76,60,0.25);
+    pointer-events: none;
+    z-index: 15;
+    opacity: 0;
+    transition: opacity 0.05s;
+  }
+  .hidden { display:none; }
+  .screen { overflow-y:auto; justify-content:safe center; touch-action:pan-y; }
+  .screen > * { flex-shrink:0; }
+  .lb-list { max-height:24vh; overflow-y:auto; }
+  .lb-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lb-note:not(:empty) { color:#d2c4df; font-size:14px; margin-top:10px; }
+  .leaderboard button { border:none; padding:8px 12px; background:#ffffff12; color:#eee; border-radius:9px; cursor:pointer; }
+  .lb-row button { margin-left:10px; color:var(--gold); }
+  .switch { display:flex; gap:6px; margin-bottom:6px; }
+  .switch button { flex:1; font-weight:bold; }
+  .switch [aria-pressed=true] { background:var(--gold); color:var(--sky); }
+  dialog { margin:auto; width:min(92vw,400px); background:var(--bg); color:white; padding:24px; border:1px solid var(--border); border-radius:16px; text-align:center; touch-action:pan-y; }
+  dialog::backdrop { background:#06020ddd; }
+  dialog p { line-height:1.45; margin:14px 0; font-size:15px; }
+  dialog input { width:100%; padding:8px; }
+  dialog a.btn { text-decoration:none; font-size:16px; }
+  @media(max-height:780px) {
+    .screen-emoji { font-size:42px; margin-bottom:4px; }
+    .screen-title { font-size:28px; }
+    .leaderboard, .name-entry { padding:10px; margin-bottom:10px; }
+  }
+
+  .screen{overscroll-behavior:contain}
+</style>
+<link rel="icon" href="dragon.svg?v=ship">
+<link rel="stylesheet" href="realm.css?v=dragon1">
+<style>body[data-realm]{--art:url("voyage-arc.webp");--crop:310%;--column:50%;--row:50%}
+  .screen{overscroll-behavior:contain}
+</style>
+<meta name="theme-color" content="#0a1020">
+<link rel="stylesheet" href="brand.css?v=1">
+</head>
+<body data-realm="Arcade" data-stop="poo_catcher">
+<div class="dc-bar" role="navigation" aria-label="DragonCraft Games"><a class="dc-brand" href="index.html"><img src="dragon.svg" width="36" height="36" alt=""><span>DragonCraft <span>Games</span></span></a><div class="dc-links"><a href="adventure-games.html">Adventure</a><a href="arcade-games.html" aria-current="true">Arcade</a><a href="quiz-games.html">Quiz</a><a href="bible-games.html">Bible</a><a href="alpyland.html">Alpyland</a><a href="scienceville.html">Scienceville</a></div></div>
+
+<canvas id="gameCanvas"></canvas>
+<div id="missFlash"></div>
+<button id="pauseBtn" onclick="togglePause()">⏸ Pause</button>
+<div id="pauseOverlay" onclick="togglePause()">⏸ Paused<br><span style="font-size:clamp(14px,3vw,20px);opacity:0.6;font-weight:400;">tap to resume</span></div>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="hud-box">
+    <div class="hud-label">Score</div>
+    <div class="hud-value" id="scoreVal">0</div>
+  </div>
+  <div class="hud-box">
+    <div class="hud-label">⏱ Time</div>
+    <div class="hud-value" id="timerVal" style="color:#c39bd3;">0s</div>
+  </div>
+  <div class="hud-box">
+    <div class="hud-label">Speed</div>
+    <div class="hud-value" id="speedVal">1x</div>
+  </div>
+  <div class="hud-box">
+    <div class="hud-label">💩 Missed</div>
+    <div class="hud-value" id="missCount">0 / 25</div>
+  </div>
+</div>
+
+<!-- START SCREEN -->
+<div class="screen" id="startScreen">
+  <span aria-hidden="true" style="position:absolute; top:16px; right:20px; font-size:18px; opacity:0.4; pointer-events:none;">☁︎</span>
+  <div class="screen-emoji">💩</div>
+  <div class="screen-title">Poo Catcher</div>
+  <p class="screen-sub">Miss any 💩 and lose a life. Big ones earn +5 pts if caught — or cost you 5 pts if missed!<br>Catch the 🚽 toilet for +5 lives — but missing one costs 5 lives too!<br>You start with 25 lives. 💀</p>
+
+  <div class="leaderboard" id="startLeaderboard"></div>
+
+  <button class="btn" onclick="startGame()">▶ Play</button>
+  <a href="arcade-games.html" class="btn btn-secondary" style="margin-top:8px;text-decoration:none;">🕹️ More arcade games</a><small class="pb-rights" style="display:block;box-sizing:border-box;padding:9px 6px;text-align:center;color:#d9c9a8;background:#06152b;font:12px/1.5 system-ui;letter-spacing:normal;flex:0 0 auto">(C) J Jackson 2026 - all rights reserved</small>
+</div>
+
+<!-- GAME OVER SCREEN -->
+<div class="screen hidden" id="gameoverScreen">
+  <div class="screen-emoji">💀</div>
+  <div class="screen-title">Game Over!</div>
+  <p class="screen-sub" id="gameoverMsg">You missed too many poos!</p>
+  <p class="screen-sub" id="gameoverTime" style="color:#c39bd3;margin-top:-12px;"></p>
+
+  <form id="newHighScoreEntry" class="name-entry hidden">
+    <p id="saveStatus" aria-live="polite"></p>
+    <input id="playerNameInput" aria-label="Nickname" maxlength="16" pattern="[A-Za-z0-9 _\\-]+" title="Letters, numbers, spaces, underscores or hyphens" placeholder="Nickname only" autocomplete="off">
+    <button class="btn">Set nickname</button>
+  </form>
+
+  <div class="leaderboard" id="gameoverLeaderboard"></div>
+
+  <div>
+    <button class="btn" onclick="startGame()">▶ Play Again</button>
+    <button class="btn btn-secondary" onclick="showStart()">Menu</button>
+    <a href="arcade-games.html" class="btn btn-secondary" style="text-decoration:none;">🕹️ More arcade games</a>
+  </div>
+</div>
+
+<dialog id="shareDialog">
+  <h2>Share a score</h2>
+  <p>Ask an adult first. Your nickname, score and the GitHub account used to publish will be public. Never use your real name.</p>
+  <input id="preview" readonly aria-label="Score file" onclick="this.select()">
+  <p>Check the file on GitHub. If the editor is blank, copy the line above into it. Commit the file or propose it for review. The shared board updates after publication.</p>
+  <a class="btn" id="publish" target="_blank" rel="noopener noreferrer">Continue to GitHub ↗</a>
+  <form method="dialog"><button class="btn btn-secondary">Close</button></form>
+</dialog>
+<script>
+// ─────────────────────────────────────────────
+//  LEADERBOARD
+// Each approved run is a separate _data/poo_scores/<id>.json file.
+// Pages builds the shared feed. Only GitHub handles sign-in and writes.
+const STORE = 'poo-catcher.runs.v1';
+const MAX_ENTRIES = 10;
+const byId = id => document.getElementById(id);
+const validId = id => typeof id === 'string' && /^[a-f0-9]{32}$/.test(id);
+const validRun = run => run && Number.isSafeInteger(run.score) && run.score > 0 &&
+  typeof run.name === 'string' && /^[A-Za-z0-9 _-]{1,16}$/.test(run.name) && run.name.trim() !== '';
+function topRuns(runs) {
+  return runs.slice().sort((a,b) => b.score - a.score).slice(0, MAX_ENTRIES);
+}
+let localRuns = [], sharedRuns = [], sharedIds = new Set();
+let sharedStatus = 'Loading shared scores…', storageOK = true, currentRun = null;
+try {
+  const saved = JSON.parse(localStorage.getItem(STORE) || '[]');
+  localRuns = topRuns(saved.filter(r => validRun(r) && validId(r.id)));
+} catch { storageOK = false; }
+
+function persist() {
+  try {
+    localStorage.setItem(STORE, JSON.stringify(localRuns));
+    storageOK = true;
+  } catch { storageOK = false; }
+}
+function recordRun(points) {
+  currentRun = null;
+  if (points <= 0 || (localRuns.length === MAX_ENTRIES && points <= localRuns.at(-1).score)) return;
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2,'0')).join('');
+  currentRun = {id, name:'Player', score:points};
+  localRuns = topRuns([...localRuns, currentRun]);
+  persist();
+}
+
+let request = 0;
+async function refreshShared() {
+  const seq = ++request;
+  try {
+    const response = await fetch('./poo-catcher-scores.json', {cache:'no-store', signal:AbortSignal.timeout(8000)});
+    if (!response.ok) throw Error();
+    const data = await response.json();
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error();
+    if (seq !== request) return;
+    const entries = Object.entries(data).filter(([id,r]) => validId(id) && validRun(r));
+    sharedIds = new Set(entries.map(([id]) => id));
+    sharedRuns = topRuns(entries.map(([,r]) => r));
+    sharedStatus = sharedRuns.length ? '' : 'No published scores yet.';
+  } catch {
+    if (seq !== request) return;
+    sharedStatus = 'Shared scores unavailable. Try again later.';
+  }
+  for (const el of document.querySelectorAll('.leaderboard')) {
+    if (el.dataset.board === 'shared') renderLB(el.id, 'shared');
+  }
+}
+
+function renderLB(containerId, board = 'device') {
+  const el = byId(containerId);
+  el.dataset.board = board;
+  const device = board === 'device';
+  const runs = device ? localRuns : sharedRuns;
+  const message = device ? (!storageOK ? 'Storage unavailable. Scores may disappear when you leave.' :
+    !runs.length ? 'Play to set your first score!' : '') : sharedStatus;
+  el.innerHTML = `<div class="lb-title">🏆 Top 10</div>
+    <div class="switch"><button aria-pressed="${device}">This device</button>
+    <button aria-pressed="${!device}">Shared</button></div>
+    <div class="lb-list"></div><div class="lb-note"></div>`;
+  const buttons = el.querySelectorAll('button');
+  buttons[0].onclick = () => renderLB(containerId);
+  buttons[1].onclick = () => { renderLB(containerId, 'shared'); refreshShared(); };
+  el.querySelector('.lb-note').textContent = message;
+  const list = el.querySelector('.lb-list');
+  runs.forEach((run,i) => {
+    const row = document.createElement('div');
+    row.className = 'lb-row';
+    row.innerHTML = '<span class="lb-rank"></span><span class="lb-name"></span><span class="lb-score"></span>';
+    row.children[0].textContent = ['🥇','🥈','🥉'][i] || i+1;
+    row.children[1].textContent = run.name;
+    row.children[2].textContent = run.score;
+    if (device && !sharedIds.has(run.id)) {
+      const btn = document.createElement('button');
+      btn.textContent = 'Share';
+      btn.setAttribute('aria-label', 'Share ' + run.name + ' score ' + run.score);
+      btn.onclick = () => prepareShare(run);
+      row.append(btn);
+    }
+    list.append(row);
+  });
+}
+function prepareShare(run) {
+  if (run === currentRun && !byId('newHighScoreEntry').classList.contains('hidden') &&
+      byId('playerNameInput').value.trim()) {
+    if (!byId('playerNameInput').reportValidity()) return;
+    byId('newHighScoreEntry').requestSubmit();
+  }
+  const path = '_data/poo_scores/' + run.id + '.json';
+  const value = JSON.stringify({name:run.name, score:run.score});
+  byId('preview').value = value;
+  byId('publish').href = 'https://github.com/thephoenixboat/dragoncraftgames/new/main?' +
+    new URLSearchParams({filename:path, value});
+  byId('shareDialog').showModal();
+}
+
+// ─────────────────────────────────────────────
+//  CANVAS / GAME ENGINE
+// ─────────────────────────────────────────────
+const canvas = document.getElementById('gameCanvas');
+const ctx    = canvas.getContext('2d');
+
+let W, H;
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ── Game state
+let gameRunning  = false;
+let paused       = false;
+let elapsed      = 0;   // seconds survived
+let bonusTimer   = 0;   // accumulator for whole-second bonuses
+let score        = 0;
+let missed       = 0;
+let speed        = 1;       // multiplier
+let catchCount   = 0;
+let poos         = [];
+let bucketX      = 0;
+let bucketW, bucketH;
+let lastTime     = 0;
+let spawnTimer   = 0;
+let spawnInterval= 1200;    // ms between spawns
+let maxMiss      = 50;
+
+// base drop speed in px/s at speed=1 (displayed as 1x, but 50% faster than original)
+const BASE_SPEED = 270;
+const POO_SIZE   = 44;      // font size for emoji
+const BIG_POO_SIZE = 72;    // big poo emoji size
+const BIG_POO_CHANCE  = 0.12; // 12% chance each spawn is a big poo
+const TOILET_CHANCE   = 0.015; // ~1.5% chance each spawn is a toilet (+5 lives)
+
+// ── Input: mouse + touch
+let inputX = null;
+
+canvas.addEventListener('mousemove', e => { if (gameRunning) inputX = e.clientX; });
+canvas.addEventListener('touchstart', e => { e.preventDefault(); if (gameRunning) inputX = e.touches[0].clientX; }, { passive: false });
+canvas.addEventListener('touchmove',  e => { e.preventDefault(); if (gameRunning) inputX = e.touches[0].clientX; }, { passive: false });
+
+// ── Particles
+let particles = [];
+function spawnParticles(x, y) {
+  for (let i = 0; i < 8; i++) {
+    const angle = (Math.PI * 2 / 8) * i + (Math.random() - 0.5) * 0.4;
+    const spd   = 60 + Math.random() * 100;
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * spd,
+      vy: Math.sin(angle) * spd - 60,
+      life: 1,
+      size: 8 + Math.random() * 8,
+    });
+  }
+}
+
+// ─────────────────────────────────────────────
+//  GAME LOOP
+// ─────────────────────────────────────────────
+function startGame() {
+  if(gameRunning)return;
+  hide('startScreen'); hide('gameoverScreen');
+  score       = 0;
+  missed      = 0;
+  maxMiss     = 25;
+  speed       = 1;
+  catchCount  = 0;
+  poos        = [];
+  particles   = [];
+  spawnTimer  = 0;
+  spawnInterval = 1200;
+  bucketW     = Math.min(W * 0.22, 120);
+  bucketH     = bucketW * 0.55;
+  bucketX     = W / 2;
+  inputX      = W / 2;
+  paused      = false;
+  elapsed     = 0;
+  bonusTimer  = 0;
+  updateHUD();
+  document.getElementById('pauseBtn').style.display = 'block';
+  document.getElementById('pauseOverlay').style.display = 'none';
+  gameRunning = true;
+  lastTime    = performance.now();
+  requestAnimationFrame(loop);
+}
+
+function togglePause() {
+  if (!gameRunning) return;
+  paused = !paused;
+  const btn = document.getElementById('pauseBtn');
+  const overlay = document.getElementById('pauseOverlay');
+  if (paused) {
+    btn.textContent = '▶ Resume';
+    overlay.style.display = 'flex';
+  } else {
+    btn.textContent = '⏸ Pause';
+    overlay.style.display = 'none';
+    lastTime = performance.now();
+    requestAnimationFrame(loop);
+  }
+}
+
+// pause on spacebar / Escape
+document.addEventListener('keydown', e => {
+  if ((e.code === 'Space' || e.code === 'Escape') && gameRunning) {
+    e.preventDefault();
+    togglePause();
+  }
+});
+
+function loop(now) {
+  if (!gameRunning || paused) return;
+  const dt = Math.min((now - lastTime) / 1000, 0.1);
+  lastTime = now;
+
+  update(dt);
+  draw();
+  if(gameRunning) requestAnimationFrame(loop);
+}
+
+function update(dt) {
+  // timer + 1pt bonus per second survived
+  elapsed    += dt;
+  bonusTimer += dt;
+  if (bonusTimer >= 1) {
+    const secs = Math.floor(bonusTimer);
+    bonusTimer -= secs;
+    score += secs;
+  }
+  updateHUD();
+
+  // smooth bucket to input
+  const target = clamp((inputX ?? bucketX), bucketW / 2, W - bucketW / 2);
+  bucketX += (target - bucketX) * Math.min(1, dt * 18);
+
+  // spawn
+  spawnTimer += dt * 1000;
+  if (spawnTimer >= spawnInterval) {
+    spawnTimer = 0;
+    const roll = Math.random();
+    const isToilet = roll < TOILET_CHANCE;
+    const isBig    = !isToilet && roll < TOILET_CHANCE + BIG_POO_CHANCE;
+    const sz = isBig ? BIG_POO_SIZE : POO_SIZE;
+    poos.push({
+      x: sz/2 + Math.random() * (W - sz),
+      y: -sz,
+      vy: BASE_SPEED * speed * (isBig ? 0.75 : isToilet ? 0.6 : 1),
+      wobble: Math.random() * Math.PI * 2,
+      big: isBig,
+      toilet: isToilet,
+      size: sz,
+      points: isBig ? 5 : 1,
+    });
+  }
+
+  // update poos
+  for (let i = poos.length - 1; i >= 0; i--) {
+    const p = poos[i];
+    p.y  += p.vy * dt;
+    p.wobble += dt * 3;
+    p.x  += Math.sin(p.wobble) * 0.6;
+
+    const sz = p.size;
+    const bucketTop = H - bucketH - 10;
+    // catch check
+    if (
+      p.y + sz/2 >= bucketTop &&
+      p.y - sz/2 <= H - 10 &&
+      p.x >= bucketX - bucketW/2 - sz/3 &&
+      p.x <= bucketX + bucketW/2 + sz/3
+    ) {
+      spawnParticles(p.x, p.y);
+      poos.splice(i, 1);
+      if (p.toilet) {
+        maxMiss += 5;
+      } else {
+        score += p.points;
+        catchCount++;
+        increaseSpeed();
+      }
+      updateHUD();
+      continue;
+    }
+
+    // missed
+    if (p.y > H + sz) {
+      poos.splice(i, 1);
+      missed += p.toilet ? 5 : 1;
+      if (p.big) score = Math.max(0, score - 5);
+      updateHUD();
+      flashMiss();
+      if (missed >= maxMiss) { endGame(); return; }
+    }
+  }
+
+  // particles
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x    += p.vx * dt;
+    p.y    += p.vy * dt;
+    p.vy   += 200 * dt;
+    p.life -= dt * 2;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+}
+
+function increaseSpeed() {
+  // speed ramps: every catch adds a tiny bit, capped at 6x
+  speed = Math.min(10, 1 + catchCount * 0.0749);
+  // spawn interval shrinks
+  spawnInterval = Math.max(300, 1200 - catchCount * 18);
+}
+
+// ─────────────────────────────────────────────
+//  DRAWING
+// ─────────────────────────────────────────────
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  // sky gradient
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#0d0520');
+  sky.addColorStop(1, '#1a0a2e');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
+
+  // stars (static, cheap)
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  for (let i = 0; i < 40; i++) {
+    // deterministic positions using index as seed
+    const sx = ((i * 137.5) % W);
+    const sy = ((i * 97.3)  % (H * 0.7));
+    ctx.fillRect(sx, sy, 1.5, 1.5);
+  }
+
+  // particles
+  for (const p of particles) {
+    ctx.globalAlpha = p.life;
+    ctx.fillStyle   = '#f5d769';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // poos + toilets
+  ctx.textAlign    = 'center';
+  ctx.textBaseline = 'middle';
+  for (const p of poos) {
+    ctx.save();
+    if (p.big) {
+      ctx.shadowColor = '#f5d769';
+      ctx.shadowBlur  = 18;
+    } else if (p.toilet) {
+      ctx.shadowColor = '#2ecc71';
+      ctx.shadowBlur  = 22;
+    }
+    ctx.font = `${p.size}px serif`;
+    ctx.fillText(p.toilet ? '🚽' : '💩', p.x, p.y);
+    ctx.restore();
+    if (p.big) {
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillStyle = '#f5d769';
+      ctx.fillText('+5', p.x, p.y - p.size/2 - 6);
+    } else if (p.toilet) {
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillStyle = '#2ecc71';
+      ctx.fillText('+5 lives', p.x, p.y - p.size/2 - 6);
+    }
+  }
+
+  // bucket
+  drawBucket(bucketX, H - bucketH - 10, bucketW, bucketH);
+
+  // ground line
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth   = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, H - 8); ctx.lineTo(W, H - 8);
+  ctx.stroke();
+}
+
+function drawBucket(cx, y, w, h) {
+  const x = cx - w / 2;
+  // trapezoid shape
+  const rim = w * 0.08;
+  ctx.beginPath();
+  ctx.moveTo(x + rim,     y);
+  ctx.lineTo(x + w - rim, y);
+  ctx.lineTo(x + w,       y + h);
+  ctx.lineTo(x,           y + h);
+  ctx.closePath();
+
+  // bucket body gradient
+  const grad = ctx.createLinearGradient(x, y, x + w, y);
+  grad.addColorStop(0,   '#5a3010');
+  grad.addColorStop(0.4, '#8B4513');
+  grad.addColorStop(1,   '#5a3010');
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // rim highlight
+  ctx.strokeStyle = '#c0722a';
+  ctx.lineWidth   = 3;
+  ctx.stroke();
+
+  // handle arcs
+  ctx.strokeStyle = '#a0601e';
+  ctx.lineWidth   = 4;
+  ctx.beginPath();
+  ctx.arc(cx, y - h * 0.2, w * 0.3, Math.PI, 0);
+  ctx.stroke();
+}
+
+// ─────────────────────────────────────────────
+//  HUD + EFFECTS
+// ─────────────────────────────────────────────
+function updateHUD() {
+  document.getElementById('scoreVal').textContent  = score;
+  document.getElementById('missCount').textContent = `${missed} / ${maxMiss}`;
+  document.getElementById('speedVal').textContent  = speed.toFixed(1) + 'x';
+  document.getElementById('timerVal').textContent  = elapsed.toFixed(2) + 's';
+}
+
+const missFlash = document.getElementById('missFlash');
+let flashTO = null;
+function flashMiss() {
+  missFlash.style.opacity = '1';
+  if (flashTO) clearTimeout(flashTO);
+  flashTO = setTimeout(() => missFlash.style.opacity = '0', 180);
+}
+
+// ─────────────────────────────────────────────
+//  GAME OVER
+// ─────────────────────────────────────────────
+function endGame() {
+  gameRunning = false;
+  paused = false;
+  document.getElementById('pauseBtn').style.display = 'none';
+  document.getElementById('pauseOverlay').style.display = 'none';
+  const secs = Math.floor(elapsed);
+  const mins = Math.floor(secs / 60);
+  const timeStr = mins > 0 ? `${mins}m ${secs % 60}s` : `${secs}s`;
+  document.getElementById('gameoverMsg').textContent =
+    `Score: ${score} 💩  ·  Speed: ${speed.toFixed(1)}x`;
+  document.getElementById('gameoverTime').textContent =
+    `⏱ Survived ${timeStr} — earning ${secs} bonus point${secs !== 1 ? 's' : ''}!`;
+
+  recordRun(score);
+  show('gameoverScreen');
+  byId('gameoverScreen').scrollTop = 0;
+  hide('newHighScoreEntry');
+  if (currentRun) {
+    byId('saveStatus').textContent = storageOK ? '🏆 Saved on this device as Player' : '🏆 Top 10 this session';
+    byId('playerNameInput').value = '';
+    show('newHighScoreEntry');
+  }
+  renderLB('gameoverLeaderboard');
+}
+
+byId('newHighScoreEntry').onsubmit = event => {
+  event.preventDefault();
+  if (!currentRun) return;
+  currentRun.name = byId('playerNameInput').value.trim() || 'Player';
+  persist();
+  hide('newHighScoreEntry');
+  renderLB('gameoverLeaderboard');
+};
+
+// ─────────────────────────────────────────────
+//  SCREENS
+// ─────────────────────────────────────────────
+function showStart() {
+  currentRun = null;
+  gameRunning = false;
+  show('startScreen');
+  hide('gameoverScreen');
+  renderLB('startLeaderboard');
+  refreshShared();
+}
+
+function show(id) {
+  const el = typeof id === 'string' ? document.getElementById(id) : id;
+  el.classList.remove('hidden');
+}
+function hide(id) {
+  const el = typeof id === 'string' ? document.getElementById(id) : id;
+  el.classList.add('hidden');
+}
+
+// ─────────────────────────────────────────────
+//  UTILS
+// ─────────────────────────────────────────────
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+// ─────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────
+renderLB('startLeaderboard');refreshShared();
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+/* The DragonCraft Games header that sits on top of every page under the home page.
+   Phones show the logo and a link back to the page's own section. Wider screens show the full menu.
+   The background is a clipped shadow, so it reaches both edges even when the page's body has padding. */
+.dc-bar{
+  --dc-ink:#0a1020;--dc-lime:#baff56;
+  position:relative;z-index:210;flex:0 0 auto;box-sizing:border-box;align-self:stretch;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  width:100%;height:56px;margin:0;padding:0 max(4%,calc(50% - 595px));
+  background:var(--dc-ink);box-shadow:0 0 0 100vmax var(--dc-ink);clip-path:inset(-100vmax -100vmax 0);
+  color:#fafaff;font:750 15px/1.2 system-ui,sans-serif;letter-spacing:normal;text-align:left;
+}
+.dc-bar a{color:#c7d2ec;text-decoration:none!important;white-space:nowrap}
+.dc-bar .dc-brand{display:flex;align-items:center;gap:9px;color:#fafaff;font-size:20px;font-weight:950;letter-spacing:-.9px}
+.dc-brand img{display:block;width:36px;height:36px;flex:none;margin:0}
+.dc-brand span span{color:var(--dc-lime)}
+.dc-links{display:flex;gap:4px}
+.dc-links a{padding:9px 13px;border-radius:12px}
+.dc-links a:hover,.dc-links a[aria-current]{background:#273452;color:#fff}
+.dc-bar a:focus-visible{outline:3px solid #ffd464;outline-offset:2px}
+@media(max-width:860px){
+  .dc-links a:not([aria-current]){display:none}
+  .dc-links a[aria-current]::before{content:"← ";color:var(--dc-lime)}
+}
+@media(max-width:430px){.dc-bar{gap:8px}.dc-bar .dc-brand{font-size:18px;gap:7px}.dc-links a{padding:9px 10px;font-size:14px}}
+@media(max-width:350px){.dc-bar .dc-brand{font-size:15px}.dc-brand img{width:30px;height:30px}.dc-links a{padding:8px;font-size:13px}}
+@media(max-height:480px){.dc-bar{height:44px}.dc-brand img{width:30px;height:30px}}
+/* Evan's Astropage fills the screen and doesn't load realm.css */
+body[data-stop="evans-astrophysics"] main{height:calc(100svh - 56px)}
+@media print{.dc-bar{display:none}}

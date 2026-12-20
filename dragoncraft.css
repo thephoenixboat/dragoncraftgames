@@ -1,0 +1,36 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--lime:#baff56;--ink:#0a1020}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse 65vw 500px at 72% 0,#1c2a4f,transparent),var(--ink);color:#fafaff;font:16px/1.45 system-ui,sans-serif}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;border:0}
+header,main,footer{width:min(1190px,92%);margin:auto}
+header,footer,.brand,nav,.heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header{padding:22px 0}.brand{gap:10px;font-size:22px;letter-spacing:-1px;font-weight:950}.brand span{color:var(--lime)}
+nav{font-size:15px;font-weight:750;gap:8px}nav a{padding:9px 14px;border-radius:12px;color:#c7d2ec}
+nav a:hover,nav a[aria-current]{background:#273452;color:white}
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;border-radius:26px;overflow:hidden;position:relative;isolation:isolate;background:#142540;border:1px solid #364566}
+.hero:before,.hero:after{content:"";position:absolute;inset:0 0 0 38%;z-index:-1;background:url(voyage-arc.webp) 100% 0/310% 310%}
+.hero:after{background:linear-gradient(90deg,#142540,transparent 58%)}
+.intro{padding:clamp(22px,4vw,54px)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,5.1vw,74px);font-weight:950;line-height:1;letter-spacing:-.055em;margin:10px 0 16px;text-wrap:balance}
+.kicker{color:var(--lime);letter-spacing:2px;font-size:12px;font-weight:850;text-transform:uppercase}
+p{color:#c2cde4}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.actions>*{border-radius:12px;padding:12px 18px;background:#334667;font-weight:800;color:white}
+.actions a{background:var(--lime);color:var(--ink)}
+.actions>*:hover{filter:brightness(1.12)}
+.heading{margin:32px 0 16px}h2{letter-spacing:-1px;font-size:28px}.heading a{color:var(--lime);font-size:14px;font-weight:750}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.card{background:#151f36;border-radius:18px;overflow:hidden;border:1px solid #2c3956;transition:transform .18s}
+.card:hover{transform:translateY(-4px);border-color:var(--lime)}:focus-visible{outline:3px solid #ffd464;outline-offset:3px}
+.print{aspect-ratio:1.5;background-size:202% 202%;background-position:var(--x) var(--y)}
+.arc{background-image:url(voyage-arc.webp)}.bible{background-image:url(voyage-bible.webp)}.arc,.bible{background-size:310% 310%}.quiz{background-image:url(voyage-quiz.webp)}.tools{background-image:url(voyage-tools.webp)}
+.caption{padding:13px 16px 18px}.caption h3{font-size:19px;letter-spacing:-.5px}.caption p{font-size:14px;margin-top:4px}
+footer{font-size:14px;color:#b5c0d6;margin-top:44px;border-top:1px solid #29334b;padding:24px 0 40px}
+@media(max-width:940px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}header{justify-content:center}.hero{grid-template-columns:58% 42%}}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}nav{justify-content:center;gap:2px;font-size:14px}nav a{padding:7px 9px}.caption{padding:11px}.caption h3{font-size:16px}.caption p{font-size:13px}.hero{display:block}.hero:before{inset:0 0 auto;aspect-ratio:1.5}.hero:after{inset:0;background:linear-gradient(transparent 25vw,#142540 55vw)}.intro{padding-top:41vw}.actions>*{font-size:14px;padding:11px 13px}.heading{margin-top:24px}}
+@media(max-width:355px){.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+@media(min-width:701px){[aria-label="Arcade"] .grid{grid-template-columns:1fr 1fr}[aria-label="Arcade"] .card{display:grid;grid-template-columns:46% 54%;align-items:center}}
+/* Section pages have no hero picture, so no gap for one */
+main>.intro{padding:clamp(20px,4vw,48px) 0 clamp(18px,2.4vw,30px)}
+@media(max-width:700px){header{padding:16px 0 12px;gap:12px}nav{display:grid;grid-template-columns:repeat(3,auto);width:100%}nav a{text-align:center}main>.intro{padding-top:14px}}
+.church{background:url(churchgrowth/card.webp) center/cover}

@@ -1,0 +1,123 @@
+/* The DragonCraft look for every game and tool: catalogue navy, lime and white, with the painting
+   from the page's menu tile behind it. Keep artwork outside play surfaces. */
+body[data-realm] {
+  --glow:#10433f;
+  --light:#96edcb;
+  --gilt:#baff56;
+  --rim:#364566;
+  --panel:linear-gradient(135deg,#18243f,#10182b);
+  --book:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+/* Same names the games already use for their own colours. */
+body[data-realm]:not([data-stop="evans-astrophysics"]){
+  --bg:#0a1020;--surface:#10182b;--card:#151f36;--hover:#273452;--border:#2c3956;
+  --text:#fafaff;--sub:#c2cde4;--muted:#94a3c3;--accent:#baff56;--gold:#ffd464;
+}
+body[data-realm="Arcade"]{--glow:#3d2358;--light:#e6c8ff}
+body[data-realm="Quiz"]{--glow:#103758;--light:#9ce9ff}
+body[data-realm="Bible"]{--glow:#413247;--light:#ffe2a6}
+body[data-realm="Alpyland"]{--glow:#134778;--light:#acf1ff}
+body[data-realm="Scienceville"]{--glow:#322256;--light:#e0c3ff}
+body[data-realm]:not([data-stop="evans-astrophysics"]){
+  isolation:isolate;
+  background:radial-gradient(ellipse at 50% 0,var(--glow),transparent 85vh),#0a1020;
+}
+body[data-realm]:not([data-stop="evans-astrophysics"])::before{
+  content:"";position:fixed;inset:0 0 auto;width:100%;height:66.6667vw;
+  z-index:-1;pointer-events:none;opacity:.27;
+  background:linear-gradient(transparent 20%,#0a1020 98%),var(--art) var(--column) var(--row)/var(--crop) var(--crop);
+  animation:none;
+}
+body[data-realm] :is(.game-header,.site-header,.top-bar),body[data-realm] > header,
+body[data-realm="Bible"] .game header{
+  background:linear-gradient(110deg,#0d1528f7 10%,#121c33e8 60%,#16223dcc);
+  color:#fafaff;border-color:var(--rim);box-shadow:0 5px 24px #04112835;
+}
+body[data-realm] :is(.header-title,.game-title,.splash-title,.ov-title,.screen-title,.hero-title,header h1,.intro-card h1,.splash-card h1,.panel h2){
+  font-family:var(--book);color:#fafaff;background:none;-webkit-text-fill-color:currentColor;
+  font-weight:900;text-shadow:0 2px 9px #03132b;letter-spacing:-.035em;
+}
+body[data-realm] :is(.back-arcade,.back-arcade-link){
+  color:var(--gilt)!important;text-decoration:none;font-weight:700;
+}
+body[data-realm] a:focus-visible,body[data-realm] button:focus-visible{outline:3px solid var(--gilt);outline-offset:2px}
+body[data-realm] :is(.splash-card,.intro-card,.question-card,.flag-card,.end-card,.game-card,.panel,.board-wrap,.canvas-wrap,.hud-box){
+  background:var(--panel);border-color:var(--rim);box-shadow:0 12px 32px #020b1e55;
+}
+body[data-realm] :is(.score-pill,.level-pill,.q-counter){color:var(--light)}
+body[data-realm] :is(.splash-card,.intro-card,.question-card,.flag-card,#startOverlay,#ov-splash,#startScreen,#gameoverScreen,.game header,.site-header){
+  background-image:linear-gradient(100deg,#0a1020f0,#101a30d6),var(--art);
+  background-size:100% 100%,var(--crop) var(--crop);
+  background-position:center,var(--column) var(--row);
+}
+body[data-realm] :is(.ov-sub,.screen-sub,.splash-sub,.hero-sub,.header-sub){color:#d7e7f5}
+body[data-realm] :is(.splash-emoji,.screen-emoji,#startOverlay .ov-emoji,#ov-splash .ov-emoji){
+  margin-inline:auto;width:1.2em;height:1.2em;line-height:1.2;
+  color:transparent;background:var(--art) var(--column) var(--row)/var(--crop) var(--crop);
+  border-radius:50%;box-shadow:0 0 0 2px var(--gilt),0 4px 24px #0007;
+  overflow:hidden;text-indent:-999px;
+}
+body[data-realm] :is(.big-btn,.btn-primary,.primary-btn,.start-btn,.upgrade-choose-btn,.death-respawn-btn,.submit-btn,.play-again-btn,.ov-btn,.btn-again,.btn-play,.btn-gold,button.go,.btn:not(.btn-secondary,.btn-ghost,.alt,.lv2,.lv3,.lv4)):not(:disabled){
+  color:#0a1020;background:linear-gradient(120deg,#cbff80,#baff56);border-color:#baff56;text-shadow:none;
+}
+body[data-realm="Bible"] .game{background:#0d1528f2;border-color:var(--rim)}
+body[data-realm="Bible"] .game header{background-image:linear-gradient(90deg,#0a1020f5 12%,#0a1020ad 65%,#0a102030),var(--art);padding-block:22px}
+body[data-realm="Bible"] .game header h1{color:#fafaff;max-width:78%}
+body[data-realm="Bible"] header:after{display:none}
+body[data-realm="Bible"] .game .scene{background:var(--panel);border-color:var(--rim);color:#fafaff}
+body[data-realm="Bible"] .game .scene h2{font-family:var(--book);color:var(--gilt)}
+body[data-realm="Bible"] .game .choices button{background:#273452;color:white;border-color:#455a83}
+body[data-realm="Bible"] .game .choices button:hover{border-color:var(--gilt);background:#334667}
+body[data-realm="Alpyland"] .hero-title{color:var(--light)}
+body[data-realm="Alpyland"] .panel{border-color:#94d8ff60}
+body[data-stop="dfpt-engine"] header :is(h1 b,.eyebrow){color:var(--light)}
+body[data-stop="evans-astrophysics"] .brand svg{color:var(--light)}
+body[data-stop="evans-astrophysics"] #tour{background:linear-gradient(115deg,#fff0be,#ffc267)}
+body[data-stop="evans-astrophysics"] :is(#more,#log){border-color:#d6baff90}
+@media(max-width:560px){
+  body[data-realm="Alpyland"] header{padding-inline:10px}
+  body[data-realm="Bible"] .game header h1{max-width:100%}
+}
+
+body[data-stop="dragon_egg_island"] #app h1{font-family:var(--book);color:#fafaff;text-shadow:0 2px 8px #071124}
+body[data-stop="dragon_egg_island"] canvas.banner{border-radius:18px;box-shadow:0 0 0 1px var(--rim),0 12px 24px #03101c66}
+body[data-realm="Alpyland"] header.site-header,body[data-stop="dfpt-engine"] header{
+  background:linear-gradient(95deg,#05142cf7 25%,#0a213ed6 65%,#05142caa),var(--art) var(--column) var(--row)/var(--crop) var(--crop)
+}
+body[data-stop="dfpt-engine"] header p{color:#e2dcf7}
+body[data-realm="Bible"] .game header .subtitle{color:#c2cde4}
+
+/* Rights line at the foot of each page (colours are set inline on the pages) */
+body[data-realm] .pb-rights{color:#94a3c3!important;background:transparent!important}
+
+/* ── Room for the shared header (brand.css) ── */
+body[data-realm]{--dc-h:56px}
+@media(max-height:480px){body[data-realm]{--dc-h:44px}}
+body:is([data-stop="alien_invasion"],[data-stop="boys_quiz"],[data-stop="dragon_blocks"],[data-stop="zombie_ross"],[data-stop="wild_facts"],[data-stop="sp500_guesser"],[data-realm="Bible"]){
+  flex-direction:column;align-items:center;justify-content:flex-start;padding-top:0;
+}
+body:is([data-stop="alien_invasion"],[data-stop="boys_quiz"],[data-stop="dragon_blocks"],[data-stop="zombie_ross"],[data-stop="wild_facts"],[data-stop="sp500_guesser"]) .dc-bar{margin-bottom:14px;padding-inline:max(0px,calc(50% - 595px))}
+body[data-realm="Bible"]{padding-inline:0}
+body[data-realm="Bible"] .game{width:min(920px,calc(100% - 24px));margin:16px auto}
+/* Full-screen games: the header belongs to the menus and leaves the moment play starts. */
+body[data-stop="dragon_egg_island"] main{height:calc(100dvh - var(--dc-h))}
+body[data-stop="dragon_egg_island"]:has(#play,#feast) .dc-bar{display:none}
+body[data-stop="dragon_egg_island"]:has(#play,#feast) main{height:100dvh}
+body[data-stop="poo_catcher"] .dc-bar{position:absolute;top:0;left:0;display:none}
+body[data-stop="poo_catcher"]:has(.screen:not(.hidden)) .dc-bar{display:flex}
+body[data-stop="poo_catcher"] .screen{padding-top:calc(var(--dc-h) + 12px)}
+
+/* Inside MgSiO3 was drawn for a pale page */
+body[data-stop="dfpt-engine"]{--navy:#10182b;--navy-deep:#0a1020;--panel:#151f36;--ink:#fafaff;--ink-soft:#b5c2dd;--line:#2c3956;--amber:#baff56;--amber-deep:#baff56;font-family:var(--book)}
+body[data-stop="dfpt-engine"] nav button:is(.on,:hover){background:#273452}
+body[data-stop="dfpt-engine"] header h1{font-weight:900;letter-spacing:-.035em}
+
+/* Selected chips, timers and the Dragon Egg Island start button, in lime */
+body[data-realm] :is(.chip,.seg button,.toggle)[aria-pressed="true"]{background:#273452;border-color:var(--accent);color:var(--accent)}
+body[data-realm] .timer-fill{background:linear-gradient(90deg,#baff56,#ffd464)}
+body[data-stop="dragon_egg_island"] button.go{box-shadow:0 5px #4c7a14}
+/* Dragon Blocks needs the whole phone screen while pieces are falling */
+@media(max-width:700px),(max-height:820px){
+  body[data-stop="dragon_blocks"]:not(:has(.overlay.active)){padding-top:12px}
+  body[data-stop="dragon_blocks"]:not(:has(.overlay.active)) .dc-bar{display:none}
+}
